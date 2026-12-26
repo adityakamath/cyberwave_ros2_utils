@@ -16,6 +16,23 @@ All of this runs on one Raspberry Pi 5. The robot can be a Waveshare UGV Beast o
 
 [Watch the demo video](docs/video/demo.mp4) (2:53, no sound). The GIF shows the exploration at 24x speed.
 
+## Run it
+
+The room, the robot twin and the LiDAR twin are in a public Cyberwave environment:
+**[WaveShare UGV Explorer](https://cyberwave.com/adityas-workspace-4/envs/waveshare-ugv-beast-with-a-lidar-and-a-depth-camera-autonomo)**
+
+You can look at it without an account. The link does not start the robot: the robot software and the simulation run on
+your own Raspberry Pi, and they need your own copy of the environment.
+
+1. Open the link and sign in to Cyberwave.
+2. Select **File → Make a copy**. The copy goes to your workspace, with all of its twins.
+3. In your copy, copy the UUID of the Waveshare UGV Beast twin and create an API key.
+4. Install the software on the Raspberry Pi ([step 3](#3-install-the-software)).
+5. Put the API key and the twin UUID in the settings file ([step 4](#4-prepare-cyberwave)).
+6. Install and start the services ([step 5](#5-run-it-in-simulation)).
+7. Open `http://<robot-ip>:8765` and type "explore and map the room, then return to the start".
+8. Watch your copy of the environment. Show the map layers with the eye and pin controls.
+
 ## What it does
 
 - Takes requests in plain language: "map the room", "move 1 m forward", "where are you?"
@@ -169,6 +186,8 @@ git clone https://github.com/adityakamath/ros2-skill ~/.claude/skills/ros2-skill
 
 ### 4. Prepare Cyberwave
 
+To use the public environment, [make a copy](#run-it) and do steps 4 and 5 of this list. To make your own room:
+
 1. Create an environment. Build a room from basic shapes: walls, boxes and tables. You can also add fixed furniture from the catalog.
 2. Add a UGV Beast twin. Put it where the robot starts.
 3. In the environment editor, generate the scene map (Maps, Generate from scene) for the twin. Cyberwave needs it to place other maps.
@@ -263,7 +282,6 @@ flowchart LR
 | Pose, maps and costmaps in Cyberwave | Works |
 | Laser in the 3D view | Works. It moves with the robot |
 | Stack start from the chat, and the automatic map origin | Works. Not yet tested after a reboot |
-| The `scene:=cyberwave` simulation in `ugv_beast_ros2` | Works on the development robot. Not yet pushed to GitHub |
 | Real UGV Beast | Not yet run with this stack |
 
 This software drives a real robot with motors. It is not safety-rated. Keep a person near the robot, with a way to cut power.
