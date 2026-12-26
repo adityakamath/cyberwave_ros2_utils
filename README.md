@@ -10,10 +10,11 @@ All of this runs on one Raspberry Pi 5. The robot can be a Waveshare UGV Beast o
 
 ![The Cyberwave 3D view with the simulated room, the robot, the laser points and the costmaps](docs/images/cyberwave-3d.png)
 
-<!-- When the files exist, move these lines out of the comment.
-![Chat window with a request and the map](docs/images/chat.png)
-Demo video: <link>
--->
+## Demo
+
+[![The robot explores the room and builds a map. Click for the full demo video.](docs/images/explore.gif)](docs/video/demo.mp4)
+
+[Watch the demo video](docs/video/demo.mp4) (2:53, no sound). The GIF shows the exploration at 24x speed.
 
 ## What it does
 
@@ -22,9 +23,24 @@ Demo video: <link>
 - Stops at once when you say "stop". Stop words do not go to the model.
 - Shows the robot, the laser scan, the Nav2 costmaps and the map in Cyberwave.
 - Sends a map picture to the chat, with the robot position and heading.
+- Uploads the SLAM map to the Cyberwave environment, where you can download it.
 - Simulates the room and the furniture that you place in Cyberwave.
 
 ![The Nav2 costmaps around the furniture, in Cyberwave](docs/images/cyberwave-costmap.png)
+
+## In the chat
+
+The agent maps the room, returns to its start and reports what went wrong on the way:
+
+![Chat: the agent reports a saved 37 square metre map and shows it](docs/images/chat-map.png)
+
+It also drives measured distances and answers questions about the robot:
+
+![Chat: a 1 m drive, the ROS 2 topics and sensors, and a camera image description](docs/images/chat-questions.png)
+
+Ask it to drive back to the origin, and it does (6x speed):
+
+![The robot drives back to the origin in the Cyberwave view](docs/images/return.gif)
 
 ## How it works
 
@@ -121,7 +137,7 @@ git clone --recurse-submodules https://github.com/adityakamath/ugv_beast_ros2.gi
 `cyberwave_ros2_utils` must also be in the `ros2_ws/src` folder:
 
 ```bash
-git clone <URL of this repository> cyberwave_ros2_utils
+git clone https://github.com/adityakamath/cyberwave_ros2_utils.git
 ```
 
 Go to the workspace root, install the dependencies and build:
@@ -247,6 +263,7 @@ flowchart LR
 | Pose, maps and costmaps in Cyberwave | Works |
 | Laser in the 3D view | Works. It moves with the robot |
 | Stack start from the chat, and the automatic map origin | Works. Not yet tested after a reboot |
+| The `scene:=cyberwave` simulation in `ugv_beast_ros2` | Works on the development robot. Not yet pushed to GitHub |
 | Real UGV Beast | Not yet run with this stack |
 
 This software drives a real robot with motors. It is not safety-rated. Keep a person near the robot, with a way to cut power.

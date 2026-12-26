@@ -66,6 +66,7 @@ INSTRUCTIONS = (
 MAX_TEXT = 2000    # characters of one spoken or typed request
 STOP_WORDS = ('stop', 'halt', 'freeze', 'emergency stop', 'cancel')
 SKILL_CLI = 'scripts/ros2_cli.py'
+STOP_REPLY_GAP = 2.0    # s in which a repeated stop gets no second answer
 
 
 def text_of(data):
@@ -151,6 +152,8 @@ def parse_reply(stdout):
 
 
 class AgentNode(Node):
+    _said_stopped = -STOP_REPLY_GAP   # time of the last 'Stopped.'
+
     def __init__(self):
         super().__init__('agent_node')
         for name, value in (('claude', ''), ('skill_dir', ''), ('skill_cli', SKILL_CLI), ('stop_words', list(STOP_WORDS)),
@@ -222,8 +225,7 @@ class AgentNode(Node):
             self._event('command_result', {'command': 'text', 'success': bool(text),
                                            'message': 'sent to agent_node' if text else 'no text in the command'})
         elif command == 'stop':
-            self._stop_everything()
-            self._say('Stopped.')
+            self._stop_and_say()
 
     def _set_status(self, state):
         self._state = state
@@ -241,8 +243,7 @@ class AgentNode(Node):
         if not text:
             return
         if is_stop(text, self.get_parameter('stop_words').value):
-            self._stop_everything()
-            self._say('Stopped.')
+            self._stop_and_say()
             return
         if self._requests.qsize() >= int(self.get_parameter('max_queue').value):
             self._say('Too many requests are waiting. Say stop to clear them.')
@@ -250,10 +251,17 @@ class AgentNode(Node):
         self._requests.put(text)
 
     def _on_stop_service(self, request, response):
-        self._stop_everything()
-        self._say('Stopped.')
+        self._stop_and_say()
         response.success, response.message = True, 'stopped'
         return response
+
+    def _stop_and_say(self):
+        """Stop every time, but answer once: one stop can arrive by MQTT and again from the bridge."""
+        self._stop_everything()
+        now = time.monotonic()
+        if now - self._said_stopped > STOP_REPLY_GAP:
+            self._said_stopped = now
+            self._say('Stopped.')
 
     def _stop_everything(self):
         """End the request that runs, drop the queue, then zero the velocity with the skill (never waits for Claude)."""

@@ -129,3 +129,13 @@ def test_the_newest_vscode_extension_is_the_last_resort(tmp_path, monkeypatch):
         binary.write_text('')
         binary.chmod(0o755)
     assert '2.1.10' in find_claude(environ={}, home=str(tmp_path))
+
+
+def test_one_stop_that_arrives_twice_is_answered_once():
+    from cyberwave_ros2_utils.agent_node import AgentNode
+    node = AgentNode.__new__(AgentNode)
+    stopped, said = [], []
+    node._stop_everything, node._say = lambda: stopped.append(1), said.append
+    node._stop_and_say()
+    node._stop_and_say()
+    assert stopped == [1, 1] and said == ['Stopped.']

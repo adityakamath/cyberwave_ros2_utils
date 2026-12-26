@@ -372,7 +372,10 @@ class CyberwaveBridge(Node):
                 continue
             if data.get('source_type') not in self.get_parameter('accept_sources').value:
                 continue
-            (self._on_navigate if kind == 'navigate/command' else self._on_command)(data)
+            try:   # the data comes from the network: a bad value must not end the node
+                (self._on_navigate if kind == 'navigate/command' else self._on_command)(data)
+            except (AttributeError, TypeError, ValueError) as error:
+                self.get_logger().warning(f'bad {kind} ignored: {error}')
         self._teleop()
 
     def _on_key(self, command):
