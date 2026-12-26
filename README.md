@@ -31,7 +31,8 @@ your own Raspberry Pi, and they need your own copy of the environment.
 5. Put the API key and the twin UUID in the settings file ([step 4](#4-prepare-cyberwave)).
 6. Install and start the services ([step 5](#5-run-it-in-simulation)).
 7. Open `http://<robot-ip>:8765` and type "explore and map the room, then return to the start".
-8. Watch your copy of the environment. Show the map layers with the eye and pin controls.
+8. In your copy, select **Simulate** at the top of the view. The robot moves in this view, not in **Edit**. Show the map
+   layers with the eye and pin controls.
 
 ## What it does
 
@@ -249,7 +250,8 @@ The agent starts the simulation by itself. The bridge then starts with it.
 At the first start, the position of the twin in Cyberwave becomes the origin of the robot's map. It is saved and used again.
 To set a new origin, move the twin and delete `~/.config/cyberwave_anchor.json`.
 
-In the Cyberwave 3D view, show the map layers with the eye and pin controls.
+In the Cyberwave 3D view, select **Simulate** (**Live** for the real robot), then show the map layers with the eye and
+pin controls.
 
 ### 6. Run it on the real robot
 
