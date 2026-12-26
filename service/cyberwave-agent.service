@@ -1,0 +1,17 @@
+# Template: fill in the six values between at-signs (the README has the sed command), then copy to /etc/systemd/system/
+[Unit]
+Description=Cyberwave agent: Claude with the ROS 2 skill, answers the chat before any robot stack runs
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+Environment=ROS_DOMAIN_ID=@DOMAIN@ RMW_IMPLEMENTATION=@RMW@ CYBERWAVE_BRIDGE_ENV=@ENV_FILE@ ROS_LOG_DIR=/dev/shm/ros_log PYTHONUNBUFFERED=1
+ExecStart=/bin/bash -c 'set -a; source @ENV_FILE@; set +a; source /opt/ros/@ROS_DISTRO@/setup.bash && source @WORKSPACE@/install/setup.bash && exec ros2 run cyberwave_ros2_utils agent_node'
+Restart=on-failure
+RestartSec=10
+# a robot stack that the agent starts keeps running when this service restarts
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
